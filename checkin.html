@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Check-in — Corpo &amp; Mente — Saúde Integrativa</title>
+<meta name="theme-color" content="#f7f5ec">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--vinho:#7a2140;--vinho2:#40202b;--oliva:#6b7c3f;--oliva2:#556b2f;--oliva-cl:#eef1e2;--terra:#c05a2e;--fundo:#f7f5ec;--txt:#3d3428;--mut:#655d4d;--ok:#2e7d4f;--warn:#b3541e;--lin:#e7ddc8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lora',Georgia,serif;background:var(--fundo);color:var(--txt);padding-bottom:40px}
+header{padding:26px 18px 10px;text-align:center}
+.medalhao{width:106px;height:106px;border:1.5px solid #bcc79c;border-radius:50%;background:#fbf7ee;display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+.medalhao svg{width:78px;height:78px}
+header .marca{font-family:'Great Vibes',cursive;font-size:44px;color:var(--vinho);line-height:1.05}
+header .sub{font-size:12px;text-transform:uppercase;letter-spacing:3px;color:var(--oliva2);margin-top:2px;font-weight:600}
+.traco{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 6px}
+.traco i{display:block;height:3px;border-radius:2px;background:#c9d2ab}
+.traco i:nth-child(1){width:44px}.traco i:nth-child(2){width:16px;background:var(--oliva)}.traco i:nth-child(3){width:44px}
+header .nome{font-size:13.5px;color:#57503f}
+main{max-width:560px;margin:0 auto;padding:12px 14px}
+h2{font-size:19px;color:var(--vinho2);margin:16px 0 8px;font-weight:700}
+.banda{background:var(--oliva2);color:#fdfdf5;border-radius:20px;padding:20px 20px 18px;margin:8px 0 18px;background-image:radial-gradient(rgba(255,255,255,.30) 1.2px, transparent 1.3px);background-size:15px 15px;box-shadow:0 12px 24px rgba(85,107,47,.28)}
+.banda h2{color:#fff;margin:0;font-size:27px}
+.banda p{font-size:13.5px;opacity:.92;margin-top:5px}
+button{background:var(--vinho);color:#fff;border:0;border-radius:22px;padding:12px 20px;font-family:inherit;font-size:15px;cursor:pointer}
+button.sec{background:#fff;color:var(--vinho);border:1px solid var(--vinho)}
+button.grande{width:100%;padding:16px;font-size:17px;font-weight:700;margin-top:14px}
+button:disabled{opacity:.55;cursor:wait}
+input{width:100%;padding:12px;border:1px solid var(--lin);border-radius:10px;margin:4px 0 10px;font-family:inherit;font-size:17px;background:#fff;text-align:center}
+label{font-size:13px;color:var(--mut)}
+.item{background:#fff;border:1px solid #efe8d8;border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 6px 14px rgba(160,130,90,.10)}
+.item .t{font-weight:bold}
+.item .d{font-size:13px;color:var(--mut)}
+.vazio{text-align:center;color:var(--mut);padding:20px 10px;font-size:14px}
+.erro{color:var(--warn);font-size:14px;min-height:20px;text-align:center;margin-top:6px}
+.tela{display:none}.tela.on{display:block}
+.passo{font-size:14px;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #efe8d8;margin-top:8px}
+.passo.ok{border-color:#cfe0bd;color:var(--oliva2)}
+.passo.falha{border-color:#f0cdb4;color:var(--warn)}
+#ck-video{width:100%;border-radius:14px;background:#222;margin-top:10px}
+.res{text-align:center;padding:26px 14px}
+.res .circulo{width:96px;height:96px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:46px;color:#fff;background:var(--oliva2)}
+.res .circulo.recusa{background:var(--vinho)}
+.res .circulo.aviso{background:var(--terra)}
+.res h2{font-size:24px;margin:0 0 8px}
+.res p{font-size:15px;color:var(--mut)}
+.rodape{text-align:center;color:var(--mut);font-size:12px;margin:22px 0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="medalhao"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#6b7c3f" stroke-width="3" stroke-linecap="round"><path d="M50 7a43 43 0 1 0 43 43"/><path d="M50 7a43 43 0 0 1 31 13"/></g><g fill="#6b7c3f"><ellipse cx="21" cy="29" rx="5" ry="9" transform="rotate(-35 21 29)"/><ellipse cx="15" cy="50" rx="5" ry="9" transform="rotate(-80 15 50)"/><ellipse cx="23" cy="71" rx="5" ry="9" transform="rotate(-125 23 71)"/><ellipse cx="41" cy="85" rx="5" ry="9" transform="rotate(-160 41 85)"/><ellipse cx="65" cy="85" rx="5" ry="9" transform="rotate(160 65 85)"/><ellipse cx="81" cy="69" rx="5" ry="9" transform="rotate(125 81 69)"/><ellipse cx="87" cy="46" rx="5" ry="9" transform="rotate(85 87 46)"/><ellipse cx="77" cy="25" rx="5" ry="9" transform="rotate(40 77 25)"/><ellipse cx="58" cy="13" rx="5" ry="9" transform="rotate(15 58 13)"/></g><g fill="#7a2140"><path d="M50 88l-9-6c1 5 4 8 9 9z"/><path d="M50 88l9-6c-1 5-4 8-9 9z"/><circle cx="50" cy="88" r="2.6"/></g></svg></div>
+  <div class="marca">Corpo &amp; Mente</div>
+  <div class="sub">Saúde Integrativa</div>
+  <div class="traco"><i></i><i></i><i></i></div>
+  <div class="nome">Marleide Souza · Fisioterapia e Osteopatia</div>
+</header>
+<main>
+  <!-- CARREGANDO / ERROS INICIAIS -->
+  <section id="tela-carregando" class="tela on">
+    <div class="vazio" id="msg-topo">Carregando…</div>
+  </section>
+
+  <!-- PIN -->
+  <section id="tela-pin" class="tela">
+    <div class="banda"><h2 id="pin-titulo">Olá! ✿</h2><p id="pin-texto">Digite seu PIN de 4 dígitos para entrar.</p></div>
+    <label>PIN (4 dígitos)</label>
+    <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    <div id="pin2-wrap" style="display:none">
+      <label>Repita o PIN para confirmar</label>
+      <input id="pin-input2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    </div>
+    <button class="grande" id="pin-btn" onclick="enviarPin()">Entrar</button>
+    <div class="erro" id="pin-erro"></div>
+  </section>
+
+  <!-- CHECK-IN -->
+  <section id="tela-checkin" class="tela">
+    <div class="banda"><h2 id="ck-nome">Olá! ✿</h2><p>Toque no botão quando chegar ao estúdio para registrar sua presença.</p></div>
+    <div class="item"><div class="t" id="ck-plano">—</div><div class="d" id="ck-info">—</div></div>
+    <button class="grande" id="ck-btn" onclick="fazerCheckin()">Fazer check-in</button>
+    <div id="ck-status"></div>
+    <div id="ck-cam" style="display:none">
+      <p style="font-size:14px;color:var(--mut);margin-top:12px">Aponte a câmera para o QR Code da parede:</p>
+      <video id="ck-video" playsinline muted></video>
+      <label style="display:block;margin-top:12px">Câmera não leu? Digite o código do QR:</label>
+      <input id="ck-manual" placeholder="Código do QR Code">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="confirmarCodigoManual()">Confirmar código</button>
+        <button class="sec" onclick="cancelarQR()">Cancelar</button>
+      </div>
+    </div>
+    <div class="erro" id="ck-erro"></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="tela-resultado" class="tela">
+    <div class="res">
+      <div class="circulo" id="res-icone">✓</div>
+      <h2 id="res-titulo">Presença registrada!</h2>
+      <p id="res-texto"></p>
+      <button class="grande" id="res-btn" style="display:none" onclick="voltarCheckin()">Tentar de novo</button>
+    </div>
+  </section>
+
+  <div class="rodape">Corpo &amp; Mente — Saúde Integrativa<br>Check-in do aluno</div>
+</main>
+<script>
+// ============================================================
+// CONFIG DO SUPABASE — preencher depois de criar o projeto
+// (painel do Supabase → Settings → API). Ver LEIA-ME.md.
+// ============================================================
+const SUPABASE_URL = 'https://cjljqjzpzuyiovgmhfij.supabase.co';       // TROCAR: ex. 'https://xxxxxxxxxxxx.supabase.co'
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqbGpxanpwenV5aW92Z21oZmlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMjczNzEsImV4cCI6MjExMzcwMzM3MX0.07c3NR1FexE2kA9qz0UWMf1ZrHzcVxsYJnDrjUqRmGE';  // TROCAR: chave 'anon public' do projeto
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DIAS_SEMANA=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+let aluno=null, cfg={}, qrResolver=null, streamAtual=null, modoTesteGeo=false;
+
+async function sha256(txt){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function api(caminho,opcoes){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/'+caminho,Object.assign({
+    headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'}
+  },opcoes||{}));
+  if(!r.ok) throw new Error('Supabase respondeu '+r.status);
+  const txt=await r.text();
+  return txt?JSON.parse(txt):null;
+}
+function mostrar(id){
+  document.querySelectorAll('.tela').forEach(t=>t.classList.remove('on'));
+  $(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function passo(txt,classe){
+  const div=document.createElement('div');
+  div.className='passo '+(classe||'');
+  div.textContent=txt;
+  $('ck-status').appendChild(div);
+  return div;
+}
+function distanciaM(lat1,lon1,lat2,lon2){
+  const R=6371000, rad=g=>g*Math.PI/180;
+  const dLat=rad(lat2-lat1), dLon=rad(lon2-lon1);
+  const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+  return Math.round(2*R*Math.asin(Math.sqrt(a)));
+}
+function resultado(tipo,titulo,texto,mostrarBotao){
+  const ic=$('res-icone');
+  ic.textContent=tipo==='ok'?'✓':(tipo==='aviso'?'!':'✕');
+  ic.className='circulo'+(tipo==='ok'?'':(tipo==='aviso'?' aviso':' recusa'));
+  $('res-titulo').textContent=titulo;
+  $('res-texto').innerHTML=texto;
+  $('res-btn').style.display=mostrarBotao?'':'none';
+  mostrar('tela-resultado');
+}
+function voltarCheckin(){
+  pararCamera();
+  $('ck-status').innerHTML='';
+  $('ck-erro').textContent='';
+  $('ck-btn').disabled=false;
+  mostrar('tela-checkin');
+}
+
+// ---------------- INÍCIO ----------------
+async function iniciar(){
+  if(!SUPABASE_URL||!SUPABASE_ANON_KEY){
+    $('msg-topo').textContent='Esta página ainda não foi configurada. Avise a Marleide, por favor.';
+    return;
+  }
+  const alunoId=new URLSearchParams(location.search).get('a');
+  if(!alunoId){
+    $('msg-topo').textContent='Link incompleto: falta o código do aluno. Peça seu link pessoal à Marleide.';
+    return;
+  }
+  try{
+    const conf=await api('cm_config?select=chave,valor');
+    (conf||[]).forEach(c=>{cfg[c.chave]=c.valor});
+    const lista=await api('cm_alunos?id=eq.'+encodeURIComponent(alunoId)+'&select=*');
+    if(!lista||!lista.length){
+      $('msg-topo').textContent='Aluno não encontrado. Confira o link ou fale com a Marleide.';
+      return;
+    }
+    aluno=lista[0];
+    if(aluno.ativo===false){
+      $('msg-topo').textContent='Este cadastro está inativo no momento. Fale com a Marleide.';
+      return;
+    }
+    prepararPin();
+    mostrar('tela-pin');
+  }catch(e){
+    $('msg-topo').textContent='Não consegui conectar agora. Confira sua internet e tente de novo.';
+  }
+}
+
+// ---------------- PIN ----------------
+function prepararPin(){
+  const primeiro=!aluno.pin_hash;
+  $('pin-titulo').textContent='Olá, '+(aluno.nome||'').split(' ')[0]+'! ✿';
+  if(primeiro){
+    $('pin-texto').textContent='Primeiro acesso: crie um PIN de 4 dígitos. Ele é a sua senha de check-in — não compartilhe.';
+    $('pin2-wrap').style.display='';
+    $('pin-btn').textContent='Criar PIN e entrar';
+  }else{
+    $('pin-texto').textContent='Digite seu PIN de 4 dígitos para entrar.';
+    $('pin2-wrap').style.display='none';
+    $('pin-btn').textContent='Entrar';
+  }
+  $('pin-erro').textContent='';
+}
+async function enviarPin(){
+  const pin=$('pin-input').value.trim();
+  $('pin-erro').textContent='';
+  if(!/^\d{4}$/.test(pin)){$('pin-erro').textContent='O PIN precisa ter exatamente 4 números.';return}
+  try{
+    const hash=await sha256(pin);
+    if(!aluno.pin_hash){
+      if(pin!==$('pin-input2').value.trim()){$('pin-erro').textContent='Os dois PINs não são iguais. Digite de novo.';return}
+      await api('cm_alunos?id=eq.'+encodeURIComponent(aluno.id),{method:'PATCH',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({pin_hash:hash})});
+      aluno.pin_hash=hash;
+    }else{
+      const guardado=localStorage.getItem('cm-pin-'+aluno.id);
+      const esperado=guardado||aluno.pin_hash;
+      if(hash!==esperado){$('pin-erro').textContent='PIN não confere. Tente de novo — se esqueceu, peça à Marleide para zerar seu PIN.';return}
+    }
+    localStorage.setItem('cm-pin-'+aluno.id,hash);
+    prepararCheckin();
+    mostrar('tela-checkin');
+  }catch(e){
+    $('pin-erro').textContent='Algo deu errado ao conferir o PIN. Tente de novo.';
+  }
+}
+
+// ---------------- CHECK-IN ----------------
+function prepararCheckin(){
+  $('ck-nome').textContent='Olá, '+(aluno.nome||'').split(' ')[0]+'! ✿';
+  $('ck-plano').textContent=aluno.plano||'Aluno(a) Corpo & Mente';
+  const partes=[];
+  if(aluno.dias)partes.push('Dias: '+aluno.dias);
+  if(aluno.horario)partes.push('Horário: '+aluno.horario);
+  $('ck-info').textContent=partes.length?partes.join(' · '):'Bem-vindo(a) ao estúdio!';
+}
+function pararCamera(){
+  if(streamAtual){streamAtual.getTracks().forEach(t=>t.stop());streamAtual=null}
+  $('ck-cam').style.display='none';
+}
+function aguardarQR(){
+  return new Promise(resolve=>{
+    qrResolver=resolve;
+    $('ck-cam').style.display='';
+    $('ck-manual').value='';
+    iniciarCamera();
+  });
+}
+async function iniciarCamera(){
+  const video=$('ck-video');
+  if(!('BarcodeDetector' in window)){
+    passo('Este aparelho não lê QR pela câmera aqui — digite o código do QR no campo abaixo.','');
+    return;
+  }
+  try{
+    streamAtual=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    video.srcObject=streamAtual;
+    await video.play();
+    const det=new BarcodeDetector({formats:['qr_code']});
+    const tentar=async()=>{
+      if(!qrResolver)return;
+      try{
+        const achados=await det.detect(video);
+        if(achados&&achados.length){confirmarCodigo(achados[0].rawValue||'');return}
+      }catch(e){/* tenta de novo */}
+      if(qrResolver)setTimeout(tentar,350);
+    };
+    tentar();
+  }catch(e){
+    passo('Não consegui abrir a câmera — digite o código do QR no campo abaixo.','');
+  }
+}
+function confirmarCodigo(valor){
+  if(!qrResolver)return;
+  const v=String(valor||'').trim();
+  const ok=v===cfg.qr_token||v.includes(cfg.qr_token||' ');
+  const r=qrResolver; qrResolver=null;
+  pararCamera();
+  r(ok);
+}
+function confirmarCodigoManual(){confirmarCodigo($('ck-manual').value)}
+function cancelarQR(){
+  if(!qrResolver)return;
+  const r=qrResolver; qrResolver=null;
+  pararCamera();
+  r(false);
+}
+async function fazerCheckin(){
+  $('ck-btn').disabled=true;
+  $('ck-erro').textContent='';
+  $('ck-status').innerHTML='';
+  modoTesteGeo=false;
+  try{
+    // (a) Localização
+    const lat=parseFloat(cfg.lat), lng=parseFloat(cfg.lng);
+    if(isFinite(lat)&&isFinite(lng)){
+      const p=passo('Conferindo sua localização…');
+      const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:12000,maximumAge:30000}));
+      const dist=distanciaM(pos.coords.latitude,pos.coords.longitude,lat,lng);
+      const raio=parseInt(cfg.raio_metros||'150');
+      if(dist>raio){
+        p.textContent='✕ Você está a cerca de '+dist+' m do estúdio.'; p.className='passo falha';
+        resultado('recusa','Check-in não liberado','Você parece estar longe do estúdio (cerca de '+dist+' m). O check-in só funciona dentro da clínica. 🌿',true);
+        return;
+      }
+      p.textContent='✓ Localização confirmada (a '+dist+' m do estúdio).'; p.className='passo ok';
+    }else{
+      modoTesteGeo=true;
+      const p=passo('Localização do estúdio ainda não configurada — checagem de GPS pulada (modo de teste).');
+      p.className='passo';
+    }
+    // (b) QR Code da parede
+    passo('Agora leia o QR Code da parede do estúdio…');
+    const qrOk=await aguardarQR();
+    if(!qrOk){
+      resultado('recusa','QR Code não confirmado','Não consegui confirmar o código da parede. Tente de novo, lendo o QR fixado na clínica ou digitando o código dele.',true);
+      return;
+    }
+    passo('✓ QR Code da parede confirmado.','ok');
+    // (c) Dia e horário da aula
+    const agora=new Date();
+    const nomeHoje=DIAS_SEMANA[agora.getDay()];
+    if(aluno.dias&&!aluno.dias.includes(nomeHoje)){
+      resultado('recusa','Hoje não é seu dia de aula','Hoje é '+nomeHoje.toLowerCase()+' e suas aulas são: '+esc(aluno.dias)+'. Se hoje for uma reposição, avise a Marleide para ela registrar para você. 🌿',true);
+      return;
+    }
+    let horaTxt=aluno.horario||'';
+    if(!horaTxt&&aluno.dias){const m=String(aluno.dias).match(/(\d{1,2}:\d{2})/);if(m)horaTxt=m[1]}
+    if(horaTxt){
+      const partes=horaTxt.split(':');
+      const aulaMin=parseInt(partes[0])*60+parseInt(partes[1]||'0');
+      const agoraMin=agora.getHours()*60+agora.getMinutes();
+      const antes=parseInt(cfg.janela_min_antes||'45'), depois=parseInt(cfg.janela_min_depois||'30');
+      if(agoraMin<aulaMin-antes||agoraMin>aulaMin+depois){
+        resultado('recusa','Fora do horário da aula','Sua aula é às '+esc(horaTxt)+' e o check-in abre '+antes+' min antes e fecha '+depois+' min depois. Agora são '+String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0')+'. 🌿',true);
+        return;
+      }
+    }
+    passo('✓ Dia e horário da aula confirmados.','ok');
+    // (d) Gravar (sem duplicar no mesmo dia)
+    const hj=hojeISO();
+    const ja=await api('cm_freq?aluno_id=eq.'+encodeURIComponent(aluno.id)+'&data=eq.'+hj+'&status=eq.presente&select=id');
+    if(ja&&ja.length){
+      resultado('aviso','Check-in já feito hoje ✓','Sua presença de hoje já estava registrada. Bom treino! ✿',false);
+      return;
+    }
+    await api('cm_freq',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({id:uid(),aluno_id:aluno.id,data:hj,status:'presente',reposta:false,reposicao_de:null,origem:'checkin'})});
+    const horaAgora=String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0');
+    resultado('ok','Presença registrada!','Obrigada, '+(aluno.nome||'').split(' ')[0]+'! ✿<br>Check-in de hoje ('+hj.split('-').reverse().join('/')+') às '+horaAgora+' confirmado.'+(modoTesteGeo?'<br><br><i>Registro feito em modo de teste: a localização do estúdio ainda não foi configurada.</i>':''),false);
+  }catch(e){
+    if(e&&e.code===1){
+      resultado('recusa','Localização não permitida','Preciso da sua localização para confirmar que você está na clínica. Permita o acesso à localização e tente de novo.',true);
+    }else{
+      $('ck-erro').textContent='Algo deu errado. Confira sua internet e tente de novo.';
+      $('ck-btn').disabled=false;
+    }
+  }
+}
+iniciar();
+</script>
+</body>
+</html>
