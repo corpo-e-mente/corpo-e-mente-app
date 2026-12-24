@@ -82,7 +82,7 @@ label{font-size:13px;color:var(--mut)}
   <!-- CHECK-IN -->
   <section id="tela-checkin" class="tela">
     <div class="banda"><h2 id="ck-nome">Olá! ✿</h2><p>Toque no botão quando chegar ao estúdio para registrar sua presença.</p></div>
-    <div class="item"><div class="t" id="ck-plano">—</div><div class="d" id="ck-info">—</div></div>
+    <div class="item"><div class="t" id="ck-plano">—</div><div class="d" id="ck-info">—</div><div class="d" id="ck-proxima" style="margin-top:4px;font-weight:700;color:var(--oliva,#5c6247)"></div></div>
     <button class="grande" id="ck-btn" onclick="fazerCheckin()">Fazer check-in</button>
     <div id="ck-status"></div>
     <div id="ck-cam" style="display:none">
@@ -245,10 +245,25 @@ async function enviarPin(){
 function prepararCheckin(){
   $('ck-nome').textContent='Olá, '+(aluno.nome||'').split(' ')[0]+'! ✿';
   $('ck-plano').textContent=aluno.plano||'Aluno(a) Corpo & Mente';
+  const diasTxt=(aluno.dias||'').split('·')[0].trim();
   const partes=[];
-  if(aluno.dias)partes.push('Dias: '+aluno.dias);
-  if(aluno.horario)partes.push('Horário: '+aluno.horario);
+  if(diasTxt)partes.push('Seus dias de aula: '+diasTxt);
+  if(aluno.horario)partes.push('sempre às '+aluno.horario);
   $('ck-info').textContent=partes.length?partes.join(' · '):'Bem-vindo(a) ao estúdio!';
+  const NOMES=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const meus=NOMES.filter(n=>diasTxt.indexOf(n)>=0);
+  let prox='';
+  if(meus.length){
+    for(let i=0;i<8;i++){
+      const d=new Date(); d.setDate(d.getDate()+i);
+      if(meus.indexOf(NOMES[d.getDay()])>=0){
+        const quando=i===0?'hoje':(i===1?'amanhã':NOMES[d.getDay()]+' que vem');
+        prox='Próxima aula: '+quando+' ('+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+')'+(aluno.horario?', às '+aluno.horario:'');
+        break;
+      }
+    }
+  }
+  $('ck-proxima').textContent=prox;
 }
 function pararCamera(){
   if(streamAtual){streamAtual.getTracks().forEach(t=>t.stop());streamAtual=null}
