@@ -70,6 +70,7 @@ label{font-size:16px;color:var(--mut)}
   <section id="tela-pin" class="tela">
     <div class="banda"><h2 id="pin-titulo">Olá! ✿</h2><p id="pin-texto">Digite seu PIN de 4 dígitos para entrar.</p></div>
     <div class="item"><div class="t" id="pin-plano">—</div><div class="d" id="pin-info">—</div><div class="d" id="pin-proxima" style="margin-top:4px;font-weight:700;color:var(--oliva,#5c6247)"></div></div>
+    <button class="grande" id="bio-btn" style="display:none;background:var(--oliva2,#556b2f)" onclick="entrarComDigital()">👆 Entrar com a digital</button>
     <label>PIN (4 dígitos)</label>
     <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
     <div id="pin2-wrap" style="display:none">
@@ -85,6 +86,8 @@ label{font-size:16px;color:var(--mut)}
     <div class="banda"><h2 id="ck-nome">Olá! ✿</h2><p>Toque no botão quando chegar ao estúdio para registrar sua presença.</p></div>
     <div class="item"><div class="t" id="ck-plano">—</div><div class="d" id="ck-info">—</div><div class="d" id="ck-proxima" style="margin-top:4px;font-weight:700;color:var(--oliva,#5c6247)"></div></div>
     <button class="grande" id="ck-btn" onclick="fazerCheckin()">Fazer check-in</button>
+    <button class="sec" id="bio-cad" style="display:none;width:100%;margin-top:12px" onclick="cadastrarDigital()">👆 Cadastrar a digital deste celular</button>
+    <div id="bio-msg" style="text-align:center;font-size:16px;color:var(--oliva2,#556b2f);margin-top:8px"></div>
     <div id="ck-status"></div>
     <div id="ck-cam" style="display:none">
       <p style="font-size:14px;color:var(--mut);margin-top:12px">Aponte a câmera para o QR Code da parede:</p>
@@ -222,6 +225,7 @@ function prepararPin(){
     $('pin-btn').textContent='Entrar';
   }
   $('pin-erro').textContent='';
+  $('bio-btn').style.display=(bioSuportada()&&aluno.cred_id)?'':'none';
 }
 async function enviarPin(){
   const pin=$('pin-input').value.trim();
@@ -243,6 +247,60 @@ async function enviarPin(){
     mostrar('tela-checkin');
   }catch(e){
     $('pin-erro').textContent='Algo deu errado ao conferir o PIN. Tente de novo.';
+  }
+}
+
+// ---------------- DIGITAL (WebAuthn) ----------------
+function b64urlEnc(buf){
+  const b=new Uint8Array(buf); let s='';
+  b.forEach(x=>s+=String.fromCharCode(x));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDec(txt){
+  txt=txt.replace(/-/g,'+').replace(/_/g,'/');
+  while(txt.length%4)txt+='=';
+  const s=atob(txt); const b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+  return b.buffer;
+}
+function bioSuportada(){
+  return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+}
+async function entrarComDigital(){
+  $('pin-erro').textContent='';
+  try{
+    const cred=await navigator.credentials.get({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{type:'public-key',id:b64urlDec(aluno.cred_id)}],
+      userVerification:'required',
+      timeout:60000
+    }});
+    if(!cred) throw new Error('sem credencial');
+    prepararCheckin();
+    mostrar('tela-checkin');
+  }catch(e){
+    $('pin-erro').textContent='A digital não foi reconhecida. Tente de novo ou entre com o PIN.';
+  }
+}
+async function cadastrarDigital(){
+  const msg=$('bio-msg');
+  try{
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:'Corpo & Mente'},
+      user:{id:new TextEncoder().encode(aluno.id),name:aluno.nome||'aluna',displayName:aluno.nome||'Aluna'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},
+      timeout:60000
+    }});
+    if(!cred) throw new Error('sem credencial');
+    const cid=b64urlEnc(cred.rawId);
+    await api('cm_alunos?id=eq.'+encodeURIComponent(aluno.id),{method:'PATCH',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({cred_id:cid})});
+    aluno.cred_id=cid;
+    $('bio-cad').style.display='none';
+    msg.textContent='✓ Digital cadastrada! Da próxima vez, você entra só com o dedo.';
+  }catch(e){
+    msg.textContent='Não consegui cadastrar a digital agora. Você pode continuar com o PIN.';
   }
 }
 
@@ -273,6 +331,8 @@ function prepararCheckin(){
   const t=textosAulas();
   $('ck-info').textContent=t.info;
   $('ck-proxima').textContent=t.prox;
+  $('bio-cad').style.display=(bioSuportada()&&!aluno.cred_id)?'':'none';
+  $('bio-msg').textContent='';
 }
 function pararCamera(){
   if(streamAtual){streamAtual.getTracks().forEach(t=>t.stop());streamAtual=null}
