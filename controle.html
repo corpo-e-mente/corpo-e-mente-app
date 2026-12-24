@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle de Alunos — Corpo &amp; Mente</title>
+<meta name="theme-color" content="#5c6247">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--creme:#f7f5ec;--card:#fffdf6;--oliva:#5c6247;--oliva2:#7a8062;--vinho:#7d2a3c;--txt:#3c3a30;--mut:#6f6a58;--linha:#e5e0cd}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--creme);color:var(--txt);padding:16px 14px 40px;max-width:640px;margin:0 auto}
+header{text-align:center;padding:10px 0 4px}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.3rem;color:var(--vinho);line-height:1.1}
+.sub{letter-spacing:.35em;font-size:.62rem;color:var(--oliva);font-weight:700;text-transform:uppercase}
+#relogio{text-align:center;margin:10px 0 2px;font-size:1.05rem;font-weight:800;color:var(--oliva)}
+#hojeTxt{text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:14px;text-transform:capitalize}
+h2{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--oliva);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--oliva);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;padding:0 6px}
+h2.agora{color:var(--vinho)} h2.agora .n{background:var(--vinho)}
+.cartao{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 6px rgba(92,98,71,.08)}
+.aluno{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--linha)}
+.aluno:last-child{border-bottom:none}
+.nome{font-weight:700}
+.detalhe{color:var(--mut);font-size:.8rem}
+.hora{font-weight:800;color:var(--oliva);white-space:nowrap}
+.btnTroca{border:1px solid var(--oliva2);background:transparent;color:var(--oliva);border-radius:999px;padding:5px 11px;font-family:inherit;font-weight:700;font-size:.76rem;cursor:pointer;white-space:nowrap}
+.btnTroca:active{background:var(--oliva);color:#fff}
+.grupoHora{font-size:.78rem;font-weight:800;color:var(--vinho);margin:8px 0 2px}
+.vazio{color:var(--mut);font-size:.88rem;padding:6px 2px}
+input[type=search],input[type=date],input[type=time],select{width:100%;padding:11px 13px;border:1px solid var(--linha);border-radius:12px;background:#fff;font-family:inherit;font-size:.95rem;color:var(--txt)}
+input::placeholder{color:#8a846e}
+.aviso{background:#fdf3e3;border:1px solid #ecd9ae;color:#7a5c14;border-radius:12px;padding:12px;font-size:.88rem;line-height:1.45}
+label{font-size:.78rem;font-weight:700;color:var(--oliva);display:block;margin:10px 0 4px}
+.btnSalvar{width:100%;margin-top:14px;background:var(--oliva);color:#fff;border:none;border-radius:12px;padding:13px;font-family:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.btnSalvar:active{background:var(--vinho)}
+.marc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--linha)}
+.marc:last-child{border-bottom:none}
+.btnX{border:none;background:transparent;color:var(--vinho);font-size:1.05rem;cursor:pointer;padding:2px 6px}
+.tag{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#eef0e2;color:var(--oliva);border-radius:6px;padding:2px 6px;margin-left:6px}
+dialog{border:1px solid var(--linha);border-radius:16px;padding:18px;max-width:92vw;width:380px;background:var(--card);color:var(--txt)}
+dialog::backdrop{background:rgba(60,58,48,.45)}
+.diasCheck{display:flex;flex-wrap:wrap;gap:6px}
+.diasCheck label{display:flex;align-items:center;gap:5px;margin:0;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:6px 11px;font-size:.82rem;color:var(--txt);cursor:pointer}
+.btnCanc{width:100%;margin-top:8px;background:transparent;border:1px solid var(--linha);color:var(--mut);border-radius:12px;padding:11px;font-family:inherit;font-weight:700;cursor:pointer}
+footer{text-align:center;color:var(--mut);font-size:.75rem;margin-top:26px}
+a{color:var(--vinho);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Corpo &amp; Mente</h1>
+  <div class="sub">Controle de Alunos</div>
+</header>
+<div id="relogio">--:--</div>
+<div id="hojeTxt"></div>
+
+<div id="conteudo"></div>
+
+<h2>Marcações <span class="n" id="nMarc">0</span></h2>
+<div class="cartao">
+  <label for="mAluno">Aluno</label>
+  <select id="mAluno"></select>
+  <label for="mTipo">Tipo</label>
+  <select id="mTipo">
+    <option>Reposição</option>
+    <option>Aula avulsa</option>
+    <option>Experimental</option>
+    <option>Troca de horário (só desta vez)</option>
+  </select>
+  <label for="mData">Data</label>
+  <input type="date" id="mData">
+  <label for="mHora">Horário</label>
+  <input type="time" id="mHora">
+  <button class="btnSalvar" id="btnMarcar">Marcar aula</button>
+</div>
+<div class="cartao" id="listaMarc"><div class="vazio">Nenhuma marcação futura.</div></div>
+
+<footer>Corpo &amp; Mente — Saúde Integrativa · <a href="index.html">abrir o painel completo</a></footer>
+
+<dialog id="dlgTroca">
+  <div class="nome" id="tNome" style="font-size:1.05rem"></div>
+  <div class="detalhe">Trocar os dias e o horário fixos deste aluno (vale para o plano dele no painel).</div>
+  <label>Dias de aula</label>
+  <div class="diasCheck" id="tDias"></div>
+  <label for="tHora">Horário</label>
+  <input type="time" id="tHora">
+  <button class="btnSalvar" id="btnSalvarTroca">Salvar troca</button>
+  <button class="btnCanc" id="btnCancTroca">Cancelar</button>
+</dialog>
+
+<script>
+var DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var DIAS_UTEIS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var DB = null, trocaId = null;
+
+function carregar(){
+  try{ DB = JSON.parse(localStorage.getItem('corpoemente-v1')||'null'); }catch(e){ DB = null; }
+  if(!DB || !DB.alunos) DB = { alunos: [] };
+  if(!DB.marcacoes) DB.marcacoes = [];
+  return DB.alunos;
+}
+function salvar(){ try{ localStorage.setItem('corpoemente-v1', JSON.stringify(DB)); }catch(e){} }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function minutos(h){ if(!h) return null; var p = String(h).split(':'); if(p.length<2) return null; return parseInt(p[0],10)*60 + parseInt(p[1],10); }
+function ativos(){ return (DB.alunos||[]).filter(function(a){ return a.ativo !== false; }); }
+
+function linhaAluno(a, comTroca){
+  return '<div class="aluno"><div><div class="nome">' + esc(a.nome) + '</div><div class="detalhe">' + esc(a.plano||'') + (a.dias ? ' · ' + esc(a.dias) : '') + '</div></div>' +
+    '<div style="display:flex;align-items:center;gap:8px">' + (a.horario ? '<div class="hora">' + esc(a.horario) + '</div>' : '') +
+    (comTroca ? '<button class="btnTroca" data-troca="' + a.id + '">Trocar horário</button>' : '') + '</div></div>';
+}
+
+function render(){
+  var alunos = carregar();
+  var agora = new Date();
+  document.getElementById('relogio').textContent = String(agora.getHours()).padStart(2,'0') + ':' + String(agora.getMinutes()).padStart(2,'0');
+  var diaNome = DIAS[agora.getDay()];
+  document.getElementById('hojeTxt').textContent = diaNome + ' · ' + agora.toLocaleDateString('pt-BR');
+
+  var cont = document.getElementById('conteudo');
+  var lista = ativos();
+  if(!lista.length){
+    cont.innerHTML = '<div class="aviso">Nenhum aluno encontrado neste aparelho. Esta página lê os cadastros do <b>painel</b> neste mesmo navegador — abra o painel, cadastre os alunos e volte aqui. Quando o painel for ligado ao banco na nuvem, esta página passa a enxergar os alunos de qualquer aparelho.</div>';
+  } else {
+    var agoraMin = agora.getHours()*60 + agora.getMinutes();
+    var deHoje = lista.filter(function(a){ return (a.dias||'').indexOf(diaNome) >= 0; });
+    deHoje.sort(function(a,b){ return (minutos(a.horario)||9999) - (minutos(b.horario)||9999); });
+    var destaHora = deHoje.filter(function(a){
+      var m = minutos(a.horario); if(m === null) return false;
+      var dif = agoraMin - m; return dif >= -30 && dif <= 60;
+    });
+
+    var h = '';
+    h += '<h2 class="agora">Nesta hora <span class="n">' + destaHora.length + '</span></h2>';
+    h += '<div class="cartao">' + (destaHora.length ? destaHora.map(function(a){ return linhaAluno(a, true); }).join('') : '<div class="vazio">Nenhuma aula nesta hora.</div>') + '</div>';
+
+    h += '<h2>Alunos de hoje <span class="n">' + deHoje.length + '</span></h2>';
+    if(deHoje.length){
+      var grupos = {}, ordem = [];
+      deHoje.forEach(function(a){ var k = a.horario || 'Sem horário'; if(!grupos[k]){ grupos[k] = []; ordem.push(k); } grupos[k].push(a); });
+      h += '<div class="cartao">';
+      ordem.forEach(function(k){ h += '<div class="grupoHora">' + esc(k) + '</div>' + grupos[k].map(function(a){ return linhaAluno(a, true); }).join(''); });
+      h += '</div>';
+    } else {
+      h += '<div class="cartao"><div class="vazio">Nenhuma aula hoje.</div></div>';
+    }
+
+    h += '<h2>Lista geral <span class="n">' + lista.length + '</span></h2>';
+    h += '<input type="search" id="busca" placeholder="Buscar aluno...">';
+    h += '<div class="cartao" id="listaGeral" style="margin-top:8px">' + lista.slice().sort(function(a,b){ return String(a.nome).localeCompare(String(b.nome)); }).map(function(a){ return linhaAluno(a, true); }).join('') + '</div>';
+    cont.innerHTML = h;
+
+    var busca = document.getElementById('busca');
+    busca.addEventListener('input', function(){
+      var q = busca.value.toLowerCase();
+      document.querySelectorAll('#listaGeral .aluno').forEach(function(el){
+        el.style.display = el.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+    cont.querySelectorAll('[data-troca]').forEach(function(b){
+      b.addEventListener('click', function(){ abrirTroca(b.getAttribute('data-troca')); });
+    });
+  }
+  preencherSelectAlunos();
+  renderMarcacoes();
+}
+
+function preencherSelectAlunos(){
+  var sel = document.getElementById('mAluno');
+  var lista = ativos().slice().sort(function(a,b){ return String(a.nome).localeCompare(String(b.nome)); });
+  sel.innerHTML = lista.length ? lista.map(function(a){ return '<option value="' + a.id + '">' + esc(a.nome) + '</option>'; }).join('') : '<option value="">(nenhum aluno cadastrado)</option>';
+}
+
+function renderMarcacoes(){
+  var hoje = new Date(); var isoHoje = hoje.toISOString().slice(0,10);
+  var futuras = (DB.marcacoes||[]).filter(function(m){ return m.data >= isoHoje; });
+  futuras.sort(function(a,b){ return (a.data + (a.horario||'')).localeCompare(b.data + (b.horario||'')); });
+  document.getElementById('nMarc').textContent = futuras.length;
+  var box = document.getElementById('listaMarc');
+  if(!futuras.length){ box.innerHTML = '<div class="vazio">Nenhuma marcação futura.</div>'; return; }
+  box.innerHTML = futuras.map(function(m){
+    var d = m.data.split('-');
+    return '<div class="marc"><div><span class="nome">' + esc(m.nome) + '</span><span class="tag">' + esc(m.tipo) + '</span><div class="detalhe">' + d[2] + '/' + d[1] + '/' + d[0] + (m.horario ? ' · ' + esc(m.horario) : '') + '</div></div><button class="btnX" data-desmarcar="' + m.id + '" title="Desmarcar">✕</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-desmarcar]').forEach(function(b){
+    b.addEventListener('click', function(){
+      DB.marcacoes = DB.marcacoes.filter(function(m){ return String(m.id) !== b.getAttribute('data-desmarcar'); });
+      salvar(); renderMarcacoes();
+    });
+  });
+}
+
+document.getElementById('btnMarcar').addEventListener('click', function(){
+  var sel = document.getElementById('mAluno');
+  var alunoId = sel.value;
+  var data = document.getElementById('mData').value;
+  var hora = document.getElementById('mHora').value;
+  var tipo = document.getElementById('mTipo').value;
+  if(!alunoId){ alert('Cadastre um aluno no painel primeiro.'); return; }
+  if(!data){ alert('Escolha a data da aula.'); return; }
+  var aluno = ativos().filter(function(a){ return String(a.id) === String(alunoId); })[0];
+  DB.marcacoes.push({ id: 'm' + Date.now(), alunoId: alunoId, nome: aluno ? aluno.nome : '', data: data, horario: hora, tipo: tipo });
+  salvar(); renderMarcacoes();
+  alert('Aula marcada para ' + (aluno ? aluno.nome : '') + ' em ' + data.split('-').reverse().join('/') + (hora ? ' às ' + hora : '') + '.');
+});
+
+function abrirTroca(id){
+  var aluno = (DB.alunos||[]).filter(function(a){ return String(a.id) === String(id); })[0];
+  if(!aluno) return;
+  trocaId = id;
+  document.getElementById('tNome').textContent = aluno.nome;
+  var box = document.getElementById('tDias');
+  box.innerHTML = DIAS_UTEIS.map(function(d){
+    var marcado = (aluno.dias||'').indexOf(d) >= 0 ? ' checked' : '';
+    return '<label><input type="checkbox" value="' + d + '"' + marcado + '> ' + d.slice(0,3) + '</label>';
+  }).join('');
+  document.getElementById('tHora').value = aluno.horario || '';
+  document.getElementById('dlgTroca').showModal();
+}
+document.getElementById('btnCancTroca').addEventListener('click', function(){ document.getElementById('dlgTroca').close(); });
+document.getElementById('btnSalvarTroca').addEventListener('click', function(){
+  var aluno = (DB.alunos||[]).filter(function(a){ return String(a.id) === String(trocaId); })[0];
+  if(!aluno) return;
+  var sels = [];
+  document.querySelectorAll('#tDias input:checked').forEach(function(c){ sels.push(c.value); });
+  var hora = document.getElementById('tHora').value;
+  aluno.horario = hora;
+  aluno.dias = sels.join(' e ') + (hora ? ' · ' + hora : '');
+  salvar();
+  document.getElementById('dlgTroca').close();
+  render();
+});
+
+(function(){
+  var hoje = new Date();
+  document.getElementById('mData').value = hoje.toISOString().slice(0,10);
+})();
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
