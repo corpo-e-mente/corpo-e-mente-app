@@ -112,7 +112,7 @@ label{font-size:16px;color:var(--mut)}
     </div>
   </section>
 
-  <div class="rodape">Corpo &amp; Mente — Saúde Integrativa<br>Check-in do aluno · v1.3</div>
+  <div class="rodape">Corpo &amp; Mente — Saúde Integrativa<br>Check-in do aluno · v1.4</div>
 </main>
 <script>
 // ============================================================
@@ -305,7 +305,29 @@ async function cadastrarDigital(){
 }
 
 // ---------------- CHECK-IN ----------------
+function mapaHorarios(){
+  if(!aluno||!aluno.horarios)return null;
+  try{const m=typeof aluno.horarios==='string'?JSON.parse(aluno.horarios):aluno.horarios;return (m&&Object.keys(m).length)?m:null}catch(e){return null}
+}
 function textosAulas(){
+  const NOMESx=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const mapa=mapaHorarios();
+  if(mapa){
+    const ordem=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+    const ds=ordem.filter(d=>mapa[d]);
+    const info='Seus dias de aula: '+ds.map(d=>d+' às '+mapa[d]).join(' · ');
+    let prox='';
+    for(let i=0;i<8;i++){
+      const d=new Date(); d.setDate(d.getDate()+i);
+      const nm=NOMESx[d.getDay()];
+      if(mapa[nm]){
+        const quando=i===0?'hoje':(i===1?'amanhã':nm+' que vem');
+        prox='Próxima aula: '+quando+' ('+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'), às '+mapa[nm];
+        break;
+      }
+    }
+    return {info:info, prox:prox};
+  }
   const diasTxt=(aluno.dias||'').split('·')[0].trim();
   const partes=[];
   if(diasTxt)partes.push('Seus dias de aula: '+diasTxt);
@@ -420,11 +442,13 @@ async function fazerCheckin(){
     // (c) Dia e horário da aula
     const agora=new Date();
     const nomeHoje=DIAS_SEMANA[agora.getDay()];
-    if(aluno.dias&&!aluno.dias.includes(nomeHoje)){
-      resultado('recusa','Hoje não é seu dia de aula','Hoje é '+nomeHoje.toLowerCase()+' e suas aulas são: '+esc(aluno.dias)+'. Se hoje for uma reposição, avise a Marleide para ela registrar para você. 🌿',true);
+    const mapaCk=mapaHorarios();
+    const temHoje=mapaCk?!!mapaCk[nomeHoje]:(aluno.dias&&aluno.dias.includes(nomeHoje));
+    if(!temHoje){
+      resultado('recusa','Hoje não é seu dia de aula','Hoje é '+nomeHoje.toLowerCase()+' e suas aulas são: '+esc(textosAulas().info.replace('Seus dias de aula: ','')||aluno.dias||'')+'. Se hoje for uma reposição, avise a Marleide para ela registrar para você. 🌿',true);
       return;
     }
-    let horaTxt=aluno.horario||'';
+    let horaTxt=(mapaCk&&mapaCk[nomeHoje])||aluno.horario||'';
     if(!horaTxt&&aluno.dias){const m=String(aluno.dias).match(/(\d{1,2}:\d{2})/);if(m)horaTxt=m[1]}
     if(horaTxt){
       const partes=horaTxt.split(':');
