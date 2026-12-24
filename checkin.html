@@ -69,6 +69,7 @@ label{font-size:13px;color:var(--mut)}
   <!-- PIN -->
   <section id="tela-pin" class="tela">
     <div class="banda"><h2 id="pin-titulo">Olá! ✿</h2><p id="pin-texto">Digite seu PIN de 4 dígitos para entrar.</p></div>
+    <div class="item"><div class="t" id="pin-plano">—</div><div class="d" id="pin-info">—</div><div class="d" id="pin-proxima" style="margin-top:4px;font-weight:700;color:var(--oliva,#5c6247)"></div></div>
     <label>PIN (4 dígitos)</label>
     <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
     <div id="pin2-wrap" style="display:none">
@@ -205,6 +206,10 @@ async function iniciar(){
 
 // ---------------- PIN ----------------
 function prepararPin(){
+  const t=textosAulas();
+  $('pin-plano').textContent=aluno.plano||'Aluno(a) Corpo & Mente';
+  $('pin-info').textContent=t.info;
+  $('pin-proxima').textContent=t.prox;
   const primeiro=!aluno.pin_hash;
   $('pin-titulo').textContent='Olá, '+(aluno.nome||'').split(' ')[0]+'! ✿';
   if(primeiro){
@@ -242,14 +247,11 @@ async function enviarPin(){
 }
 
 // ---------------- CHECK-IN ----------------
-function prepararCheckin(){
-  $('ck-nome').textContent='Olá, '+(aluno.nome||'').split(' ')[0]+'! ✿';
-  $('ck-plano').textContent=aluno.plano||'Aluno(a) Corpo & Mente';
+function textosAulas(){
   const diasTxt=(aluno.dias||'').split('·')[0].trim();
   const partes=[];
   if(diasTxt)partes.push('Seus dias de aula: '+diasTxt);
   if(aluno.horario)partes.push('sempre às '+aluno.horario);
-  $('ck-info').textContent=partes.length?partes.join(' · '):'Bem-vindo(a) ao estúdio!';
   const NOMES=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
   const meus=NOMES.filter(n=>diasTxt.indexOf(n)>=0);
   let prox='';
@@ -263,7 +265,14 @@ function prepararCheckin(){
       }
     }
   }
-  $('ck-proxima').textContent=prox;
+  return {info:partes.length?partes.join(' · '):'Bem-vindo(a) ao estúdio!', prox:prox};
+}
+function prepararCheckin(){
+  $('ck-nome').textContent='Olá, '+(aluno.nome||'').split(' ')[0]+'! ✿';
+  $('ck-plano').textContent=aluno.plano||'Aluno(a) Corpo & Mente';
+  const t=textosAulas();
+  $('ck-info').textContent=t.info;
+  $('ck-proxima').textContent=t.prox;
 }
 function pararCamera(){
   if(streamAtual){streamAtual.getTracks().forEach(t=>t.stop());streamAtual=null}
